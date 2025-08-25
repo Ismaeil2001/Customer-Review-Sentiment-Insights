@@ -1,0 +1,72 @@
+-- Question 1: Overall Sentiment Distribution
+-- What percentage are positive vs negative?
+
+SELECT 
+    Rating,
+    COUNT(*) AS Total,
+    ROUND(CAST(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM sentiment) AS REAL), 2) AS Percentage
+FROM 
+    sentiment
+GROUP BY 
+    Rating;
+
+
+
+-- Question 2: Sentiment Distribution by Source
+-- How do IMDB, Amazon, and Yelp differ in sentiment distribution?
+
+SELECT 
+    Source,
+    Rating,
+    COUNT(*) AS Total,
+    ROUND(CAST(COUNT(*) * 100.0 / (
+        SELECT COUNT(*) FROM sentiment AS s2 WHERE s2.Source = s1.Source
+    ) AS REAL), 2) AS Percentage
+FROM 
+    sentiment AS s1
+GROUP BY 
+    Source, Rating
+ORDER BY 
+    Source, Rating;
+
+
+-- Question 3: Average Sentence Length by Sentiment
+-- Are longer sentences more likely to be positive?
+
+SELECT 
+    Rating,
+    ROUND(AVG(Sentence_Length), 2) AS Avg_Sentence_Length,
+    ROUND(AVG(Word_Count), 2) AS Avg_Word_Count
+FROM 
+    sentiment
+GROUP BY 
+    Rating;
+
+-- Question 4: Average Word Count by Source and Sentiment
+-- Compare average word count by sentiment and source
+
+SELECT 
+    Source,
+    Rating,
+    ROUND(AVG(Word_Count), 2) AS Avg_Word_Count,
+    ROUND(AVG(Sentence_Length), 2) AS Avg_Sentence_Length
+FROM 
+    sentiment
+GROUP BY 
+    Source, Rating
+ORDER BY 
+    Source, Rating;
+
+-- Question 6: Average Sentence Length by Source
+-- Is there a visible length difference across sources?
+
+SELECT 
+    Source,
+    ROUND(AVG(Sentence_Length), 2) AS Avg_Sentence_Length,
+    ROUND(AVG(Word_Count), 2) AS Avg_Word_Count
+FROM 
+    sentiment
+GROUP BY 
+    Source
+ORDER BY 
+    Avg_Sentence_Length DESC;
